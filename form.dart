@@ -1,187 +1,141 @@
 import 'package:flutter/material.dart';
 
 void main() {
-  runApp(MyApp());
+  runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return const MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: JobForm(),
+      home: JobFormPage(),
     );
   }
 }
 
-class JobForm extends StatefulWidget {
+class JobFormPage extends StatefulWidget {
+  const JobFormPage({super.key});
+
   @override
-  _JobFormState createState() => _JobFormState();
+  State<JobFormPage> createState() => _JobFormPageState();
 }
 
-class _JobFormState extends State<JobForm> {
+class _JobFormPageState extends State<JobFormPage> {
   final _formKey = GlobalKey<FormState>();
 
-  String name = '';
-  String email = '';
-  String phone = '';
-  String position = 'Yazılımcı';
-  String experience = '';
-  String about = '';
-  int age = 18;
-  bool accepted = false;
+  final nameController = TextEditingController();
+  final emailController = TextEditingController();
+  final phoneController = TextEditingController();
+  final positionController = TextEditingController();
+  final experienceController = TextEditingController();
 
-  List<String> positions = [
-    "Yazılımcı",
-    "Tasarımcı",
-    "Veri Analisti",
-    "Stajyer"
-  ];
+  String result = "";
+
+  void submitForm() {
+    if (_formKey.currentState!.validate()) {
+      setState(() {
+        result =
+            "Başvuru Alındı!\n\nAd: ${nameController.text}\nEmail: ${emailController.text}\nTelefon: ${phoneController.text}\nPozisyon: ${positionController.text}\nDeneyim: ${experienceController.text} yıl";
+      });
+    }
+  }
+
+  InputDecoration buildDecoration(String label) {
+    return InputDecoration(
+      labelText: label,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+      ),
+    );
+  }
+
+  Widget buildTextField(
+      TextEditingController controller, String label, String errorText,
+      {TextInputType type = TextInputType.text}) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: TextFormField(
+        controller: controller,
+        keyboardType: type,
+        decoration: buildDecoration(label),
+        validator: (value) {
+          if (value == null || value.isEmpty) {
+            return errorText;
+          }
+          return null;
+        },
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[200],
       appBar: AppBar(
-        title: Text("İş Başvuru Formu"),
+        title: const Text("İş Başvuru Formu"),
         centerTitle: true,
-        backgroundColor: Colors.deepPurple,
       ),
-      body: Center(
-        child: SingleChildScrollView(
-          child: Card(
-            elevation: 10,
-            margin: EdgeInsets.all(20),
-            shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20)),
-            child: Padding(
-              padding: EdgeInsets.all(20),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  children: [
-                    Text(
-                      "Başvuru Formu",
-                      style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.deepPurple),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            const Text(
+              "Lütfen bilgilerinizi eksiksiz doldurun",
+              style: TextStyle(fontSize: 16),
+            ),
+            const SizedBox(height: 20),
+
+            Form(
+              key: _formKey,
+              child: Column(
+                children: [
+                  buildTextField(
+                      nameController, "Ad Soyad", "Ad soyad giriniz"),
+
+                  buildTextField(emailController, "Email", "Email giriniz",
+                      type: TextInputType.emailAddress),
+
+                  buildTextField(phoneController, "Telefon", "Telefon giriniz",
+                      type: TextInputType.phone),
+
+                  buildTextField(positionController, "Başvurulan Pozisyon",
+                      "Pozisyon giriniz"),
+
+                  buildTextField(experienceController, "Deneyim (yıl)",
+                      "Deneyim giriniz",
+                      type: TextInputType.number),
+
+                  const SizedBox(height: 20),
+
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: submitForm,
+                      child: const Text("Başvur"),
                     ),
-                    SizedBox(height: 20),
-
-                    TextFormField(
-                      decoration: InputDecoration(labelText: "Ad Soyad"),
-                      validator: (value) =>
-                          value!.isEmpty ? "Boş bırakılamaz" : null,
-                      onSaved: (value) => name = value!,
-                    ),
-
-                    TextFormField(
-                      decoration: InputDecoration(labelText: "Email"),
-                      validator: (value) =>
-                          !value!.contains("@") ? "Geçersiz email" : null,
-                      onSaved: (value) => email = value!,
-                    ),
-
-                    TextFormField(
-                      decoration: InputDecoration(labelText: "Telefon"),
-                      keyboardType: TextInputType.phone,
-                      onSaved: (value) => phone = value!,
-                    ),
-
-                    SizedBox(height: 10),
-
-                    Row(
-                      children: [
-                        Text("Yaş: $age"),
-                        Expanded(
-                          child: Slider(
-                            value: age.toDouble(),
-                            min: 18,
-                            max: 60,
-                            divisions: 42,
-                            onChanged: (value) {
-                              setState(() {
-                                age = value.toInt();
-                              });
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
-
-                    DropdownButtonFormField(
-                      value: position,
-                      items: positions
-                          .map((p) => DropdownMenuItem(
-                                child: Text(p),
-                                value: p,
-                              ))
-                          .toList(),
-                      onChanged: (value) {
-                        setState(() {
-                          position = value!;
-                        });
-                      },
-                      decoration:
-                          InputDecoration(labelText: "Pozisyon Seç"),
-                    ),
-
-                    TextFormField(
-                      decoration:
-                          InputDecoration(labelText: "Deneyim (yıl)"),
-                      keyboardType: TextInputType.number,
-                      onSaved: (value) => experience = value!,
-                    ),
-
-                    TextFormField(
-                      decoration: InputDecoration(
-                          labelText: "Kendinizden bahsedin"),
-                      maxLines: 3,
-                      onSaved: (value) => about = value!,
-                    ),
-
-                    CheckboxListTile(
-                      title: Text("Şartları kabul ediyorum"),
-                      value: accepted,
-                      onChanged: (value) {
-                        setState(() {
-                          accepted = value!;
-                        });
-                      },
-                    ),
-
-                    SizedBox(height: 10),
-
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.deepPurple,
-                        padding:
-                            EdgeInsets.symmetric(horizontal: 40, vertical: 15),
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10)),
-                      ),
-                      onPressed: () {
-                        if (_formKey.currentState!.validate() && accepted) {
-                          _formKey.currentState!.save();
-
-                          showDialog(
-                            context: context,
-                            builder: (context) => AlertDialog(
-                              title: Text("Başvuru Gönderildi"),
-                              content: Text(
-                                  "Ad: $name\nYaş: $age\nPozisyon: $position"),
-                            ),
-                          );
-                        }
-                      },
-                      child: Text("Başvur"),
-                    )
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
-          ),
+
+            const SizedBox(height: 20),
+
+            if (result.isNotEmpty)
+              Container(
+                padding: const EdgeInsets.all(15),
+                decoration: BoxDecoration(
+                  color: Colors.green.shade100,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  result,
+                  style: const TextStyle(fontSize: 16),
+                ),
+              ),
+          ],
         ),
       ),
     );
